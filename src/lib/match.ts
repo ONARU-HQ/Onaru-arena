@@ -1,7 +1,7 @@
 export const STALE_AFTER_MS = 60_000; // PRD §11: no heartbeat for 60s => interrupted/stale
 
 export type Crew = { id: string; slug: string; name: string; logo_url: string | null };
-export type MatchScore = { crew: Crew; score: number; objectives: number };
+export type MatchScore = { crew: Crew; score: number; objectives: number; kills: number };
 export type MatchStatus = "SCHEDULED" | "LIVE" | "ENDED" | "CANCELLED";
 
 export type Match = {

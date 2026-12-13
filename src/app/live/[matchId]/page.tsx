@@ -38,9 +38,9 @@ export default async function MatchCentre({ params, searchParams }: { params: Pr
       </div>)}
     {tab === "timeline" && (timeline.length ? <div className="tl"><ul>{timeline.map((t) => <li key={t.id}><time>{new Date(t.created_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Africa/Lagos" })}</time><span>{t.public_text ?? (t.event_type === "MATCH_START" ? "Match started" : "Full time")}</span></li>)}</ul></div> : <p className="muted">No events yet.</p>)}
     {tab === "stats" && (
-      <div className="card tablewrap"><table className="t"><thead><tr><th>Crew</th><th>Score</th><th>Objectives</th></tr></thead><tbody>
-        {[...m.scores].sort((a, b) => b.score - a.score).map((s) => <tr key={s.crew.id}><td><Link href={`/crews/${s.crew.id}`}>{s.crew.name}</Link></td><td>{s.score.toLocaleString("en-US")}</td><td>{s.objectives}</td></tr>)}
-        {!m.scores.length && <tr><td colSpan={3} className="muted">Stats appear when the match starts.</td></tr>}
+      <div className="card tablewrap"><table className="t"><thead><tr><th>Crew</th><th>Score</th><th>Kills</th><th>Objectives</th></tr></thead><tbody>
+        {[...m.scores].sort((a, b) => b.score - a.score).map((s) => <tr key={s.crew.id}><td><Link href={`/crews/${s.crew.id}`}>{s.crew.name}</Link></td><td>{s.score.toLocaleString("en-US")}</td><td>{s.kills}</td><td>{s.objectives}</td></tr>)}
+        {!m.scores.length && <tr><td colSpan={4} className="muted">Stats appear when the match starts.</td></tr>}
       </tbody></table></div>)}
   </>);
 }

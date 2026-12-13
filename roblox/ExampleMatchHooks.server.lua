@@ -31,10 +31,10 @@ function MatchHooks.onMatchStarted(matchId: string, durationSeconds: number)
 end
 
 -- Call whenever a crew's score changes (safe to call often; it is rate-limited to every 2s).
-function MatchHooks.onScoreChanged(matchId: string, alphaScore: number, bravoScore: number, alphaObjectives: number, bravoObjectives: number)
+function MatchHooks.onScoreChanged(matchId: string, alphaScore: number, bravoScore: number, alphaObjectives: number, bravoObjectives: number, alphaKills: number, bravoKills: number)
 	Telemetry.scoreUpdate(matchId, {
-		{ crew_id = "alpha", score = alphaScore, objectives = alphaObjectives },
-		{ crew_id = "bravo", score = bravoScore, objectives = bravoObjectives },
+		{ crew_id = "alpha", score = alphaScore, objectives = alphaObjectives, kills = alphaKills },
+		{ crew_id = "bravo", score = bravoScore, objectives = bravoObjectives, kills = bravoKills },
 	})
 end
 
@@ -44,10 +44,10 @@ function MatchHooks.onObjectiveCompleted(matchId: string, crewName: string, what
 end
 
 -- Call once when time is up or a crew wins, with the FINAL scores.
-function MatchHooks.onMatchEnded(matchId: string, alphaScore: number, bravoScore: number, alphaObjectives: number, bravoObjectives: number)
+function MatchHooks.onMatchEnded(matchId: string, alphaScore: number, bravoScore: number, alphaObjectives: number, bravoObjectives: number, alphaKills: number, bravoKills: number)
 	Telemetry.matchEnd(matchId, {
-		{ crew_id = "alpha", score = alphaScore, objectives = alphaObjectives },
-		{ crew_id = "bravo", score = bravoScore, objectives = bravoObjectives },
+		{ crew_id = "alpha", score = alphaScore, objectives = alphaObjectives, kills = alphaKills },
+		{ crew_id = "bravo", score = bravoScore, objectives = bravoObjectives, kills = bravoKills },
 	})
 end
 

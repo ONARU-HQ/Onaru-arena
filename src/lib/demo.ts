@@ -12,16 +12,16 @@ const base = { game_id: "OMO_RUN", game_name: "OMO RUN", game_slug: "omo-run", e
 
 const live: Match[] = [
   { ...base, id: "00000000-0000-4000-8000-000000000021", title: "Crew Heist", map: "Rivermont", status: "LIVE", started_at: new Date(now - 96_000).toISOString(), remaining_seconds: 504, human_players: 12, ai_participants: 20, last_event_at: new Date(now).toISOString(), predictions_close_at: new Date(now + 144_000).toISOString(),
-    scores: [{ crew: alpha, score: 3400, objectives: 4 }, { crew: bravo, score: 2800, objectives: 3 }] },
+    scores: [{ crew: alpha, score: 3400, objectives: 4, kills: 0 }, { crew: bravo, score: 2800, objectives: 3, kills: 0 }] },
   { ...base, id: "00000000-0000-4000-8000-000000000022", title: "Crew Heist", map: "Ikoyi Docks", status: "LIVE", started_at: new Date(now - 300_000).toISOString(), remaining_seconds: 301, human_players: 9, ai_participants: 20, last_event_at: new Date(now).toISOString(), predictions_close_at: new Date(now - 100_000).toISOString(),
-    scores: [{ crew: alpha, score: 1900, objectives: 2 }, { crew: bravo, score: 2250, objectives: 3 }] },
+    scores: [{ crew: alpha, score: 1900, objectives: 2, kills: 0 }, { crew: bravo, score: 2250, objectives: 3, kills: 0 }] },
 ];
 const upcoming: Match[] = [
   { ...base, id: "00000000-0000-4000-8000-000000000023", title: "Crew Heist", map: "Lekki Bridge", status: "SCHEDULED", scheduled_for: new Date(now + 3_600_000).toISOString(), started_at: null, remaining_seconds: null, human_players: 0, ai_participants: 0, last_event_at: null, predictions_close_at: null, scores: [] },
 ];
 const results: Match[] = [
   { ...base, id: "00000000-0000-4000-8000-000000000020", title: "Crew Heist", map: "Rivermont", status: "ENDED", started_at: new Date(now - 4_000_000).toISOString(), ended_at: new Date(now - 3_300_000).toISOString(), remaining_seconds: 0, human_players: 11, ai_participants: 20, last_event_at: new Date(now - 3_300_000).toISOString(), predictions_close_at: null,
-    scores: [{ crew: alpha, score: 5000, objectives: 3 }, { crew: bravo, score: 4100, objectives: 5 }] },
+    scores: [{ crew: alpha, score: 5000, objectives: 3, kills: 0 }, { crew: bravo, score: 4100, objectives: 5, kills: 0 }] },
 ];
 
 export const demo = {

@@ -39,7 +39,7 @@ local CADENCE = { heartbeat = 15, playerCount = 5, timerSync = 10, snapshot = 30
 local MAX_RETRIES = 4
 local QUEUE_LIMIT = 200
 
-export type Crew = { crew_id: string, name: string?, score: number, objectives: number? }
+export type Crew = { crew_id: string, name: string?, score: number, objectives: number?, kills: number? }
 export type MatchInfo = { title: string?, map: string?, crews: { Crew }? }
 
 local Service = {}

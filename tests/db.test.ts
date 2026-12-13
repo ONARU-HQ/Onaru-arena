@@ -35,6 +35,7 @@ beforeAll(async () => {
   `);
   const sql = fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261213000001_arena_core.sql"), "utf8");
   await db.exec(sql);
+  await db.exec(fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261213000007_arena_crew_kills.sql"), "utf8"));
   await db.exec(`insert into arena_profiles (user_id, display_name) values ('${U1}','Ada'), ('${U2}','Bola')`);
 });
 
@@ -85,6 +86,17 @@ describe("telemetry ingestion", () => {
     expect(r.status).toBe("applied");
     const s = (await db.query<any>("select human_players from arena_servers where server_id='job-1'")).rows[0];
     expect(s.human_players).toBe(5);
+  });
+});
+
+describe("crew kills", () => {
+  it("stores crew kill totals, defaults to 0, and updates them live", async () => {
+    await ingest({ event_type: "MATCH_START", match_id: "k1", event_id: "k1-start", sequence: 1, crews: crews(0, 0) });
+    const id = await matchId("k1");
+    const get = async () => (await db.query<{ slug: string; kills: number }>("select c.slug, s.kills from arena_match_scores s join arena_crews c on c.id = s.crew_id where s.match_id=$1 order by c.slug", [id])).rows;
+    expect(await get()).toEqual([{ slug: "alpha", kills: 0 }, { slug: "bravo", kills: 0 }]);
+    await ingest({ event_type: "SCORE_UPDATE", match_id: "k1", event_id: "k1-s2", sequence: 2, crews: [{ crew_id: "alpha", score: 10, kills: 7 }, { crew_id: "bravo", score: 4, kills: 3 }] });
+    expect(await get()).toEqual([{ slug: "alpha", kills: 7 }, { slug: "bravo", kills: 3 }]);
   });
 });
 

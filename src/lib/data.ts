@@ -10,7 +10,7 @@ type Row = Record<string, any>;
 const MATCH_COLS = `id, game_id, title, map, status, scheduled_for, started_at, ended_at, remaining_seconds,
   human_players, ai_participants, last_event_at, predictions_close_at, tournament_id,
   game:arena_games(name, slug),
-  scores:arena_match_scores(score, objectives, crew:arena_crews(id, slug, name, logo_url))`;
+  scores:arena_match_scores(score, objectives, kills, crew:arena_crews(id, slug, name, logo_url))`;
 
 function toMatch(r: Row): Match {
   return {
@@ -19,7 +19,7 @@ function toMatch(r: Row): Match {
     ended_at: r.ended_at, remaining_seconds: r.remaining_seconds, human_players: r.human_players,
     ai_participants: r.ai_participants, last_event_at: r.last_event_at, predictions_close_at: r.predictions_close_at,
     tournament_id: r.tournament_id,
-    scores: (r.scores ?? []).map((s: Row): MatchScore => ({ crew: s.crew as Crew, score: s.score, objectives: s.objectives })),
+    scores: (r.scores ?? []).map((s: Row): MatchScore => ({ crew: s.crew as Crew, score: s.score, objectives: s.objectives, kills: s.kills ?? 0 })),
   };
 }
 

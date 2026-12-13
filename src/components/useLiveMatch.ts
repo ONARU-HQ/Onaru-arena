@@ -33,8 +33,8 @@ export function useLiveMatch(initial: Match) {
         setMatch((m) => ({ ...m, status: n.status ?? m.status, remaining_seconds: n.remaining_seconds ?? m.remaining_seconds, human_players: n.human_players ?? m.human_players, ai_participants: n.ai_participants ?? m.ai_participants, last_event_at: n.last_event_at ?? m.last_event_at, predictions_close_at: n.predictions_close_at ?? m.predictions_close_at, ended_at: n.ended_at ?? m.ended_at }));
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "arena_match_scores", filter: `match_id=eq.${initial.id}` }, (p) => {
-        const n = p.new as { crew_id: string; score: number; objectives: number };
-        setMatch((m) => ({ ...m, scores: m.scores.map((s) => (s.crew.id === n.crew_id ? { ...s, score: n.score, objectives: n.objectives } : s)) }));
+        const n = p.new as { crew_id: string; score: number; objectives: number; kills?: number };
+        setMatch((m) => ({ ...m, scores: m.scores.map((s) => (s.crew.id === n.crew_id ? { ...s, score: n.score, objectives: n.objectives, kills: n.kills ?? s.kills } : s)) }));
       })
       .subscribe((status) => setFeed(status === "SUBSCRIBED" ? "connected" : status === "CLOSED" ? "offline" : "reconnecting"));
     return () => { sb.removeChannel(channel); };

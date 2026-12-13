@@ -8,6 +8,7 @@ const crew = z.object({
   name: z.string().min(1).max(60).optional(),
   score: nn(100_000_000),
   objectives: nn(10_000).optional(),
+  kills: nn(100_000).optional(),
 });
 
 const base = {

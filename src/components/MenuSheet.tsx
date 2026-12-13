@@ -24,6 +24,7 @@ export function MenuSheet({ signedIn }: { signedIn: boolean }) {
             {signedIn ? (
               <>
                 <Link href="/dashboard" onClick={() => setOpen(false)}>Dashboard</Link>
+                <Link href="/wallet" onClick={() => setOpen(false)}>Wallet</Link>
                 <Link href="/settings" onClick={() => setOpen(false)}>Settings</Link>
               </>
             ) : <Link href="/login" onClick={() => setOpen(false)}>Sign in</Link>}

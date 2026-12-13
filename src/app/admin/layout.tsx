@@ -3,7 +3,7 @@ import Link from "next/link";
 import { isAdmin } from "@/lib/data";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin", robots: { index: false } };
-const tabs = [["/admin", "Overview"], ["/admin/matches", "Matches"], ["/admin/servers", "Servers"], ["/admin/analytics", "Analytics"], ["/admin/users", "Users"], ["/admin/audit", "Audit"]];
+const tabs = [["/admin", "Overview"], ["/admin/matches", "Matches"], ["/admin/servers", "Servers"], ["/admin/tokens", "Tokens"], ["/admin/analytics", "Analytics"], ["/admin/users", "Users"], ["/admin/audit", "Audit"]];
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   if (!(await isAdmin())) notFound();      // don't reveal the console exists
   return (<><div className="row between"><div><span className="eyebrow">Arena control</span><h1>Administration</h1></div><span className="badge soon">Restricted</span></div>

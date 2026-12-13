@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 type CookieToSet = { name: string; value: string; options?: any };
-const AUTH_REQUIRED = ["/predict", "/dashboard", "/notifications", "/profile", "/settings", "/admin"];
+const AUTH_REQUIRED = ["/predict", "/dashboard", "/notifications", "/profile", "/settings", "/wallet", "/admin"];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });

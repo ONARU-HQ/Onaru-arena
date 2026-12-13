@@ -7,7 +7,7 @@ Live gaming and spectator platform — `arena.onaru.app`. Next.js 15 · Supabase
 cp .env.example .env.local     # fill in Supabase + secrets (never commit)
 npm install
 ARENA_DEMO_MODE=true npm run dev   # labelled demo fixtures, no database needed
-npm test                           # 38 tests (runs the real migration in PGlite)
+npm test                           # 53 tests (runs the real migration in PGlite)
 ```
 `ARENA_DEMO_MODE` is ignored when `VERCEL_ENV=production` — production never shows fake data; empty states are shown instead.
 
@@ -19,7 +19,7 @@ npm test                           # 38 tests (runs the real migration in PGlite
 - `docs/` — AUTH.md, ROBLOX_OPEN_CLOUD.md
 
 ## Scope
-Free predictions only. No wagering, payments or crypto settlement — the `wagering` flag is locked off in the DB and UI.
+Predictions are free. Wagering is out of scope and locked off. Naira → ONARU token purchases (perks only, via TRYSA/Paystack) are built but closed until you set a rate — see docs/PAYMENTS.md.
 
 ## Go-live (each needs Yomi's approval — nothing here has been applied)
 1. Create `ONARU-HQ/onaru-arena`, push this repo.

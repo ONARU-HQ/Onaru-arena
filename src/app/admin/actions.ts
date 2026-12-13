@@ -55,3 +55,15 @@ export async function requestSnapshot(formData: FormData) {
   await publishCommand(uni, { cmd: "REQUEST_SNAPSHOT", matchId: m.external_match_id });
   await audit(u.id, "SNAPSHOT_REQUESTED", m.external_match_id);
 }
+
+export async function saveTokenSettings(formData: FormData) {
+  const u = await guard();
+  const rateRaw = String(formData.get("tokens_per_ngn") ?? "").trim();
+  const rate = rateRaw === "" ? null : Number(rateRaw);
+  if (rate !== null && (!Number.isFinite(rate) || rate <= 0)) return;
+  const int = (k: string, d: number) => { const v = Number(formData.get(k)); return Number.isInteger(v) && v > 0 ? v : d; };
+  const min = int("min_ngn", 1000), max = Math.max(min, int("max_ngn", 50000)), daily = Math.max(max, int("daily_limit_ngn", 100000));
+  await createSupabaseAdmin().from("arena_token_settings").update({ tokens_per_ngn: rate, min_ngn: min, max_ngn: max, daily_limit_ngn: daily, updated_by: u.id, updated_at: new Date().toISOString() }).eq("id", 1);
+  await audit(u.id, "TOKEN_SETTINGS_UPDATED", "arena_token_settings", { tokens_per_ngn: rate, min, max, daily });
+  revalidatePath("/admin/tokens"); revalidatePath("/wallet");
+}

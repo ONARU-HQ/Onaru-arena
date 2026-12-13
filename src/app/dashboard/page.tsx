@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconChevron } from "@/components/icons";
 import { getDashboard, getLiveMatches, getMyPredictions } from "@/lib/data";
 import { MatchCard } from "@/components/MatchCard";
 import { CrewCrest } from "@/components/CrewCrest";
@@ -23,7 +24,7 @@ export default async function Dashboard() {
     <SectionHead title="Live now" href="/live" />
     {live.length ? <div className="grid-2">{live.slice(0, 2).map((m) => <MatchCard key={m.id} match={m} />)}</div> : <Empty title="No live matches currently available" />}
     <SectionHead title="Followed crews" href="/crews" label="Find crews" />
-    {d.favoriteCrews.length ? <div className="card list">{d.favoriteCrews.map((c) => <Link key={c.id} href={`/crews/${c.id}`}><CrewCrest crew={c} small /><b>{c.name}</b><span className="muted">→</span></Link>)}</div> : <Empty title="You're not following any crews yet" />}
+    {d.favoriteCrews.length ? <div className="card list">{d.favoriteCrews.map((c) => <Link key={c.id} href={`/crews/${c.id}`}><CrewCrest crew={c} small /><b>{c.name}</b><IconChevron className="chev" /></Link>)}</div> : <Empty title="You're not following any crews yet" />}
     <SectionHead title="Recent predictions" href="/dashboard/predictions" />
     {preds.length ? <div className="card list">{preds.map((p) => <Link key={p.id} href={p.match_id ? `/results/${p.match_id}` : "#"}><span className="rank">{p.resolved ? (p.correct == null ? "—" : p.correct ? "✓" : "✗") : "…"}</span><div><b>{p.choice}</b><div className="muted" style={{ fontSize: 13 }}>{p.match_title ?? p.type}</div></div><span className="muted" style={{ fontSize: 13 }}>{p.resolved ? (p.correct == null ? "Void" : p.correct ? "Correct" : "Missed") : "Pending"}</span></Link>)}</div> : <Empty title="No predictions yet"><Link href="/predict" style={{ color: "var(--primary)", fontWeight: 700 }}>Make your first prediction</Link></Empty>}
   </>);

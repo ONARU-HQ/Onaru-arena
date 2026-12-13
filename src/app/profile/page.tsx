@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getDashboard } from "@/lib/data";
+import { IconChevron, IconGrid, IconHistory, IconSettings } from "@/components/icons";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Profile" };
 export default async function Profile() {
@@ -14,9 +15,9 @@ export default async function Profile() {
       <div className="card kpi"><div className="v">{d.favoriteCrews.length}</div><div className="l">Crews followed</div></div>
     </div>
     <div className="card list">
-      <Link href="/dashboard"><span className="rank">▦</span><b>Dashboard</b><span className="muted">→</span></Link>
-      <Link href="/dashboard/predictions"><span className="rank">✓</span><b>Prediction history</b><span className="muted">→</span></Link>
-      <Link href="/settings"><span className="rank">⚙</span><b>Settings</b><span className="muted">→</span></Link>
+      <Link href="/dashboard"><span className="ico"><IconGrid /></span><b>Dashboard</b><IconChevron className="chev" /></Link>
+      <Link href="/dashboard/predictions"><span className="ico"><IconHistory /></span><b>Prediction history</b><IconChevron className="chev" /></Link>
+      <Link href="/settings"><span className="ico"><IconSettings /></span><b>Settings</b><IconChevron className="chev" /></Link>
     </div>
     <form action="/auth/signout" method="post"><button className="btn block">Sign out</button></form>
   </>);

@@ -7,7 +7,7 @@
   --nav-h: 68px;
 }
 * { box-sizing: border-box; }
-html { color-scheme: dark; }
+html { color-scheme: dark; background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
@@ -32,7 +32,7 @@ h1 { font-size: 34px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
 .logo b { background: var(--primary); color: var(--primary-ink); padding: 0 8px; transform: skewX(-8deg); display: inline-block; }
 .logo b span { display: inline-block; transform: skewX(8deg); }
 .iconbtn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: transparent; border: 0; cursor: pointer; position: relative; }
-.iconbtn:hover { background: var(--surface); }
+@media (hover: hover) { .iconbtn:hover { background: var(--surface); } }
 .dot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; background: var(--live); border-radius: 50%; border: 2px solid var(--bg); }
 .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 16px; overflow: hidden; }
 .desknav { display: none; gap: 4px; }
@@ -41,7 +41,8 @@ h1 { font-size: 34px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
 @media (min-width: 900px) { .desknav { display: flex; } .menu-btn { display: none; } .bottomnav { display: none !important; } .shell { padding-bottom: 48px; } .topbar-in { grid-template-columns: auto 1fr auto; gap: 24px; } .topbar-in .logo { order: 0; } }
 
 /* bottom nav */
-.bottomnav { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; background: rgba(15,15,18,.96); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+/* Solid, same colour as the page: iOS Safari tints the area behind its toolbar with this element, so the nav and that area read as one bar. */
+.bottomnav { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .bottomnav ul { list-style: none; margin: 0 auto; padding: 0; max-width: 560px; display: grid; grid-template-columns: repeat(5, 1fr); height: var(--nav-h); }
 .bottomnav a { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .bottomnav a[aria-current="page"] { color: var(--primary); }
@@ -166,10 +167,21 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tgl { display: inline-flex; align-items: center; gap: 10px; }
 .embed { position: relative; aspect-ratio: 16/9; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #000; }
 .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.sheet { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); }
-.sheet nav { width: min(84vw, 320px); height: 100%; background: var(--surface); padding: 18px; display: grid; align-content: start; gap: 4px; border-right: 1px solid var(--line); }
+.sheet { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); animation: sheet-fade .18s ease-out; }
+.sheet nav { width: min(84vw, 320px); height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); padding: calc(10px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)); display: grid; align-content: start; gap: 2px; border-right: 1px solid var(--line); animation: sheet-in .22s ease-out; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px 12px; }
+.sheet-title { font-family: var(--display); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
 .sheet nav a { padding: 13px 12px; border-radius: 10px; font-weight: 700; }
-.sheet nav a:hover { background: var(--surface-2); }
+.sheet nav a[aria-current="page"] { background: var(--surface-2); color: var(--primary); }
+.sheet nav hr { border: 0; border-top: 1px solid var(--line); width: 100%; margin: 8px 0; }
+@media (hover: hover) { .sheet nav a:hover { background: var(--surface-2); } }
+@keyframes sheet-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet nav { animation: none; } }
+/* list rows: icon chip + chevron */
+.list .ico { width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); display: grid; place-items: center; color: var(--primary); }
+.list .ico svg { width: 20px; height: 20px; }
+.list .chev { width: 20px; height: 20px; color: var(--muted); }
 footer.site { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 0 8px; }
 
 /* match centre banner + timer box (mockup) */

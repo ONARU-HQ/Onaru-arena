@@ -14,3 +14,8 @@ export const IconSwords = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><pat
 export const IconEdit = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>;
 export const IconCrown = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)} strokeWidth={1.6}><path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z" /><path d="M5 19h14" /></svg>;
 export const IconShield = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)} strokeWidth={1.6}><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z" /><path d="m8.500 12 2.500 2.500L16 9.500" /></svg>;
+export const IconClose = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M6 6l12 12M18 6 6 18" /></svg>;
+export const IconChevron = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="m9 6 6 6-6 6" /></svg>;
+export const IconGrid = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>;
+export const IconHistory = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.3 2.4 2.4 4.6-5" /></svg>;
+export const IconSettings = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" /><circle cx="9" cy="17" r="2.2" /></svg>;

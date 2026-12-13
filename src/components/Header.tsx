@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getUser } from "@/lib/data";
+import { getIdentity, getUser } from "@/lib/data";
+import { Avatar } from "./ui";
 import { MenuSheet } from "./MenuSheet";
 import { IconBell } from "./icons";
 import { DesktopNav } from "./DesktopNav";
@@ -10,7 +11,9 @@ export function Logo() {
 
 export async function Header() {
   const user = await getUser().catch(() => null);
-  const initial = (user?.user_metadata?.full_name ?? user?.email ?? "?").toString().trim().charAt(0).toUpperCase();
+  // Same source as the Profile page (Arena display name), plus the Roblox headshot once linked.
+  const idn = user ? await getIdentity(user.id).catch(() => null) : null;
+  const name = idn?.displayName ?? String(user?.user_metadata?.full_name ?? "Spectator");
   return (
     <header className="topbar">
       <div className="topbar-in">
@@ -21,7 +24,7 @@ export async function Header() {
           {user ? (
             <>
               <Link href="/notifications" className="iconbtn" aria-label="Notifications"><IconBell width={22} height={22} /></Link>
-              <Link href="/profile" className="avatar" aria-label="Your profile">{initial}</Link>
+              <Link href="/profile" style={{ display: "inline-flex" }} aria-label="Your profile"><Avatar name={name} url={idn?.avatarUrl} /></Link>
             </>
           ) : (
             <Link href="/login" className="btn primary" style={{ minHeight: 38 }}>Sign in</Link>

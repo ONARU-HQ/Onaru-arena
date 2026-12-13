@@ -3,6 +3,7 @@ import { createSupabasePublic, createSupabaseServer } from "@/lib/supabase/serve
 import { hasSupabase, isDemo } from "@/lib/env";
 import type { Crew, Match, MatchScore } from "@/lib/match";
 import { demo } from "@/lib/demo";
+import { getAvatarHeadshot, getGameLive, universeFromPlace } from "@/lib/roblox/public";
 
 type Row = Record<string, any>;
 
@@ -171,8 +172,9 @@ export async function getMyPredictionFor(matchId: string, type = "MATCH_WINNER")
   return data as { id: string; choice: string } | null;
 }
 
+export type RobloxIdentity = { userId: number; username: string; displayName: string };
 export type Dashboard = {
-  displayName: string; avatarUrl: string | null;
+  displayName: string; avatarUrl: string | null; roblox: RobloxIdentity | null;
   accuracy: { correct: number; total: number; pct: number | null };
   standing: { scope: string; rank: number; correct: number; total: number }[];
   achievements: { id: string; name: string; description: string; unlocked_at: string | null }[];
@@ -183,7 +185,7 @@ export async function getDashboard(): Promise<Dashboard | null> {
   const user = await getUser();
   if (!user) return null;
   const sb = await createSupabaseServer();
-  const [profile, results, standing, ach, mine, favs, unread] = await Promise.all([
+  const [profile, results, standing, ach, mine, favs, unread, link] = await Promise.all([
     sb.from("arena_profiles").select("display_name, avatar_url").eq("user_id", user.id).maybeSingle(),
     sb.from("arena_prediction_results").select("correct").not("correct", "is", null),
     sb.rpc("arena_my_standing"),
@@ -191,7 +193,10 @@ export async function getDashboard(): Promise<Dashboard | null> {
     sb.from("arena_user_achievements").select("achievement_id, unlocked_at"),
     sb.from("arena_favorites").select("target_id").eq("target_type", "CREW"),
     sb.from("arena_notifications").select("id", { count: "exact", head: true }).is("read_at", null),
+    sb.from("arena_roblox_links").select("roblox_user_id, roblox_username, roblox_display_name").eq("user_id", user.id).not("roblox_user_id", "is", null).maybeSingle(),
   ]);
+  const roblox: RobloxIdentity | null = link.data?.roblox_user_id ? { userId: Number(link.data.roblox_user_id), username: link.data.roblox_username, displayName: link.data.roblox_display_name ?? link.data.roblox_username } : null;
+  const robloxAvatar = roblox ? await getAvatarHeadshot(roblox.userId) : null;
   const rows = (results.data ?? []) as { correct: boolean }[];
   const correct = rows.filter((r) => r.correct).length;
   const unlocked = new Map((mine.data ?? []).map((a: Row) => [a.achievement_id, a.unlocked_at]));
@@ -199,7 +204,8 @@ export async function getDashboard(): Promise<Dashboard | null> {
   const favoriteCrews = favIds.length ? (((await pub().from("arena_crews").select("id, slug, name, logo_url").in("id", favIds)).data ?? []) as Crew[]) : [];
   return {
     displayName: profile.data?.display_name ?? "Spectator",
-    avatarUrl: profile.data?.avatar_url ?? null,
+    avatarUrl: robloxAvatar,
+    roblox,
     accuracy: { correct, total: rows.length, pct: rows.length ? Math.round((correct / rows.length) * 100) : null },
     standing: (standing.data ?? []) as Dashboard["standing"],
     achievements: (ach.data ?? []).map((a: Row) => ({ ...a, unlocked_at: unlocked.get(a.id) ?? null })) as Dashboard["achievements"],
@@ -225,4 +231,30 @@ export async function getPredictionSplit(matchId: string): Promise<Record<string
   const total = rows.reduce((a, r) => a + r.n, 0);
   if (!total) return null;
   return Object.fromEntries(rows.map((r) => [r.choice, Math.round((r.n / total) * 100)]));
+}
+
+/** Who the header shows: the Arena display name (same source as Profile) and the Roblox headshot when linked. */
+export async function getIdentity(userId: string): Promise<{ displayName: string; avatarUrl: string | null } | null> {
+  if (!live()) return null;
+  const sb = await createSupabaseServer();
+  const [p, l] = await Promise.all([
+    sb.from("arena_profiles").select("display_name").eq("user_id", userId).maybeSingle(),
+    sb.from("arena_roblox_links").select("roblox_user_id").eq("user_id", userId).not("roblox_user_id", "is", null).maybeSingle(),
+  ]);
+  const avatarUrl = l.data?.roblox_user_id ? await getAvatarHeadshot(Number(l.data.roblox_user_id)) : null;
+  return p.data?.display_name ? { displayName: p.data.display_name, avatarUrl } : null;
+}
+
+export type RobloxLiveGame = { gameId: string; slug: string; name: string; placeId: number; playing: number | null; maxPlayers: number | null; visits: number | null };
+
+/** Live player counts straight from Roblox's public Games API — real numbers, never invented. */
+export async function getRobloxLive(): Promise<RobloxLiveGame[]> {
+  if (!live()) return [];
+  const { data } = await pub().from("arena_games").select("id, slug, name, roblox_place_id, roblox_universe_id").eq("enabled", true).not("roblox_place_id", "is", null);
+  return Promise.all((data ?? []).map(async (g: Row) => {
+    const placeId = Number(g.roblox_place_id);
+    const universe = g.roblox_universe_id ? Number(g.roblox_universe_id) : await universeFromPlace(placeId);
+    const stats = universe ? await getGameLive(universe) : null;
+    return { gameId: g.id, slug: g.slug, name: g.name, placeId, playing: stats?.playing ?? null, maxPlayers: stats?.maxPlayers ?? null, visits: stats?.visits ?? null };
+  }));
 }

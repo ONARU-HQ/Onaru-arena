@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getLiveMatches, getUpcomingMatches, getResults } from "@/lib/data";
 import { MatchCard } from "@/components/MatchCard";
 import { Empty, Pills, SectionHead } from "@/components/ui";
+import { RobloxNow } from "@/components/RobloxNow";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <RobloxNow />
 
       <Pills current="/" items={[{ href: "/live", label: `Live Now (${live.length})` }, { href: "/upcoming", label: `Upcoming (${upcoming.length})` }, { href: "/results", label: "Results" }]} />
 

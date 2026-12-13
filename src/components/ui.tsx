@@ -23,3 +23,13 @@ export const Pills = ({ items, current }: { items: { href: string; label: string
 
 export const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" }) : "TBC";
+
+/** Circle avatar: Roblox headshot when linked, otherwise the first letter of the display name. */
+export const Avatar = ({ name, url, size }: { name: string; url?: string | null; size?: number }) => (
+  <span className="avatar" style={size ? { width: size, height: size, fontSize: Math.round(size * 0.44) } : undefined} aria-hidden>
+    {url
+      // eslint-disable-next-line @next/next/no-img-element
+      ? <img src={url} alt="" referrerPolicy="no-referrer" loading="lazy" />
+      : (name.trim().charAt(0) || "?").toUpperCase()}
+  </span>
+);

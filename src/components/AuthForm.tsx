@@ -8,7 +8,11 @@ export function AuthForm({ mode, next, initialError }: { mode: "login" | "signup
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(initialError === "auth" ? "That sign-in link did not work or has expired. Please try again." : null);
-  const redirect = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+  // No query string on the redirect URL: Supabase's allow-list matches the exact URL, so `next` travels in a short-lived cookie.
+  const redirect = () => {
+    try { document.cookie = `arena_next=${encodeURIComponent(next)}; path=/; max-age=900; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`; } catch {}
+    return `${window.location.origin}/auth/callback`;
+  };
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
 
   const google = async () => {

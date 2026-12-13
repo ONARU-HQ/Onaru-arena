@@ -215,3 +215,14 @@ export async function getNotifications(limit = 50): Promise<Notification[]> {
   const { data } = await sb.from("arena_notifications").select("id, kind, title, body, href, read_at, created_at").order("created_at", { ascending: false }).limit(limit);
   return (data ?? []) as Notification[];
 }
+
+/** Anonymous share of spectators per crew slug (0-100), or null when nobody has predicted yet. */
+export async function getPredictionSplit(matchId: string): Promise<Record<string, number> | null> {
+  if (isDemo()) return { alpha: 72, bravo: 28 };
+  if (!hasSupabase()) return null;
+  const { data } = await createSupabasePublic().from("arena_prediction_splits").select("choice, n").eq("match_id", matchId);
+  const rows = (data ?? []) as { choice: string; n: number }[];
+  const total = rows.reduce((a, r) => a + r.n, 0);
+  if (!total) return null;
+  return Object.fromEntries(rows.map((r) => [r.choice, Math.round((r.n / total) * 100)]));
+}

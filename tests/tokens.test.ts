@@ -20,7 +20,7 @@ beforeAll(async () => {
     create function public.is_admin(_u uuid) returns boolean language sql stable security definer as $$ select exists (select 1 from public.user_roles where user_id=_u) $$;
     insert into auth.users values ('${U1}'), ('${U2}');
   `);
-  for (const f of ["20261213000001_arena_core.sql", "20261213000002_arena_tokens.sql"])
+  for (const f of ["20261213000001_arena_core.sql", "20261213000002_arena_tokens.sql", "20261213000003_arena_prediction_splits.sql"])
     await db.exec(fs.readFileSync(path.join(__dirname, "../supabase/migrations", f), "utf8"));
 });
 
@@ -113,6 +113,19 @@ describe("token safety", () => {
     expect(await q("select * from arena_token_ledger")).toHaveLength(0);
     await expect(db.exec("update arena_token_wallets set balance = 1e9")).rejects.toThrow();
     await expect(db.exec(`select arena_credit_order('${U1}', 'x', 1, 'NGN')`)).rejects.toThrow();   // functions are service_role only
+    await db.exec("reset role");
+  });
+});
+
+describe("prediction split view", () => {
+  it("exposes anonymous counts only", async () => {
+    await db.exec(`insert into arena_crews (id, game_id, slug, name) values ('00000000-0000-0000-0000-00000000c001','OMO_RUN','alpha','Alpha');
+      insert into arena_matches (id, game_id, external_match_id, status, predictions_close_at) values ('00000000-0000-0000-0000-00000000f001','OMO_RUN','x1','LIVE', now() + interval '1 hour')`);
+    await db.exec(`insert into arena_predictions (user_id, match_id, type, choice) values ('${U1}','00000000-0000-0000-0000-00000000f001','MATCH_WINNER','alpha'), ('${U2}','00000000-0000-0000-0000-00000000f001','MATCH_WINNER','alpha')`);
+    const cols = (await q("select column_name from information_schema.columns where table_name='arena_prediction_splits'")).map((r: any) => r.column_name);
+    expect(cols.sort()).toEqual(["choice", "match_id", "n"]);
+    await db.exec("set role anon");
+    expect((await q("select n from arena_prediction_splits"))[0].n).toBe(2);
     await db.exec("reset role");
   });
 });

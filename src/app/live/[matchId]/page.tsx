@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMatch, getTimeline, getMyPredictionFor, getUser, getFlags } from "@/lib/data";
+import { getMatch, getTimeline, getMyPredictionFor, getUser, getFlags, getPredictionSplit } from "@/lib/data";
 import { ScoreBoard } from "@/components/ScoreBoard";
 import { PredictPanel } from "@/components/PredictPanel";
 import { Pills } from "@/components/ui";
@@ -13,7 +13,7 @@ export default async function MatchCentre({ params, searchParams }: { params: Pr
   const tab = (TABS as readonly string[]).includes((await searchParams).tab ?? "") ? (await searchParams).tab! : "overview";
   const m = await getMatch(matchId);
   if (!m) notFound();
-  const [user, flags, timeline] = await Promise.all([getUser(), getFlags(), getTimeline(matchId)]);
+  const [user, flags, timeline, split] = await Promise.all([getUser(), getFlags(), getTimeline(matchId), getPredictionSplit(matchId)]);
   const mine = user ? (await getMyPredictionFor(matchId))?.choice ?? null : null;
   const base = `/live/${matchId}`;
   return (<>
@@ -24,8 +24,8 @@ export default async function MatchCentre({ params, searchParams }: { params: Pr
       {TABS.map((t) => <Link key={t} href={t === "overview" ? base : `${base}?tab=${t}`} className="pill" aria-current={t === tab ? "page" : undefined} style={{ textTransform: "capitalize" }}>{t}</Link>)}
     </nav>
     {tab === "overview" && (<>
-      {flags.predictions && <PredictPanel match={m} mine={mine} signedIn={!!user} />}
-      <section><h2 style={{ marginBottom: 10 }}>Live highlights</h2>
+      {flags.predictions && <PredictPanel match={m} mine={mine} signedIn={!!user} split={split} />}
+      <section><h2 style={{ marginBottom: 10 }}>⚡ Live highlights</h2>
         {timeline.length ? <div className="tl"><ul>{timeline.slice(0, 5).map((t) => <li key={t.id}><time>{new Date(t.created_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" })}</time><span>{t.public_text ?? (t.event_type === "MATCH_START" ? "Match started" : "Full time")}</span></li>)}</ul></div> : <p className="muted">Highlights appear here as the match unfolds.</p>}
       </section></>)}
     {tab === "players" && (

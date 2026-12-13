@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const code = url.searchParams.get("code");
   const jar = await cookies();
   const next = safeNext(url.searchParams.get("next") ?? decodeURIComponent(jar.get("arena_next")?.value ?? ""));
-  const origin = process.env.NEXT_PUBLIC_APP_URL && process.env.VERCEL_ENV === "production" ? process.env.NEXT_PUBLIC_APP_URL : url.origin;
+  const origin = url.origin; // return to the host the user signed in from (works on arena.onaru.app and *.vercel.app)
   if (!code) return NextResponse.redirect(`${origin}/login?error=auth`);
   const sb = await createSupabaseServer();
   const { data, error } = await sb.auth.exchangeCodeForSession(code);

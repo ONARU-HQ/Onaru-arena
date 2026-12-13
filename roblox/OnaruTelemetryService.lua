@@ -11,7 +11,7 @@
      ONARU_TELEMETRY_SECRET whose value matches ONARU_TELEMETRY_SECRET on the
      Arena server (Vercel env). Roblox keeps the value out of the place file
      and out of logs; it is read with HttpService:GetSecret and never printed.
-  3. Set ENDPOINT below to https://arena.onaru.app/api/internal/events.
+  3. Events are routed per type to https://arena.onaru.app/api/internal/* (events, results, snapshots, servers).
 
   USAGE (from your MatchManager / ScoreManager)
     local T = require(path.OnaruTelemetryService)
@@ -31,7 +31,8 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local MessagingService = game:GetService("MessagingService")
 
-local ENDPOINT = "https://arena.onaru.app/api/internal/events"
+local BASE = "https://arena.onaru.app/api/internal"
+local ROUTES = { SERVER_REGISTER = "/servers/register", HEARTBEAT = "/servers/heartbeat", MATCH_SNAPSHOT = "/snapshots", MATCH_END = "/results" }   -- everything else goes to /events
 local GAME_ID = "OMO_RUN"
 local COMMAND_TOPIC = "onaru-arena-commands"   -- matches ROBLOX_MESSAGING_TOPIC on the Arena side
 
@@ -94,7 +95,7 @@ local function send(body: { [string]: any }): boolean
 	body.sent_at = DateTime.now():ToIsoDate()   -- refresh so retries stay inside the +/-120s skew window
 	local ok, res = pcall(function()
 		return HttpService:RequestAsync({
-			Url = ENDPOINT, Method = "POST",
+			Url = BASE .. (ROUTES[body.event_type] or "/events"), Method = "POST",
 			Headers = { ["Content-Type"] = "application/json", ["Authorization"] = HttpService:GetSecret("ONARU_TELEMETRY_SECRET"):AddPrefix("Bearer ") },
 			Body = HttpService:JSONEncode(body),
 		})

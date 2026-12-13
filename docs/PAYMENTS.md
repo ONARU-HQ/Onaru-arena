@@ -36,4 +36,4 @@ Events:
 2. Defaults I chose, change them freely: min ₦1,000, max ₦50,000 per order, ₦100,000 per user per day.
 3. Turn on the `token_purchases` flag in Admin.
 4. **Take legal advice first.** Selling a token to the public for Naira may fall under Nigeria's SEC digital-asset rules, and you need a Paystack account that allows this business type (your Paystack is not yet a Registered Business). Kept perks-only, we avoided NLRC gambling licensing, but that holds only while tokens can't be staked or won.
-5. Create perks (table `arena_perks`, `enabled=false` by default). There is no perk admin screen yet.
+5. Create perks in Admin → Perks (new perks start switched off). Buying deducts tokens and records the spend; delivering the perk itself is manual for now.

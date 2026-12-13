@@ -67,3 +67,30 @@ export async function saveTokenSettings(formData: FormData) {
   await audit(u.id, "TOKEN_SETTINGS_UPDATED", "arena_token_settings", { tokens_per_ngn: rate, min, max, daily });
   revalidatePath("/admin/tokens"); revalidatePath("/wallet");
 }
+
+export async function savePerk(formData: FormData) {
+  const u = await guard();
+  const id = String(formData.get("id") ?? "");
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
+  const description = String(formData.get("description") ?? "").trim().slice(0, 200) || null;
+  const price = Number(formData.get("price_tokens"));
+  if (!name || !Number.isFinite(price) || price <= 0 || price > 1_000_000_000) return;
+  const db = createSupabaseAdmin();
+  if (/^[0-9a-f-]{36}$/.test(id)) {
+    await db.from("arena_perks").update({ name, description, price_tokens: price }).eq("id", id);
+    await audit(u.id, "PERK_UPDATED", id, { name, price });
+  } else {
+    const { data } = await db.from("arena_perks").insert({ name, description, price_tokens: price, enabled: false }).select("id").single();
+    await audit(u.id, "PERK_CREATED", data?.id ?? null, { name, price });
+  }
+  revalidatePath("/admin/perks"); revalidatePath("/wallet");
+}
+
+export async function togglePerk(formData: FormData) {
+  const u = await guard();
+  const id = String(formData.get("id") ?? ""); const enabled = formData.get("enabled") === "true";
+  if (!/^[0-9a-f-]{36}$/.test(id)) return;
+  await createSupabaseAdmin().from("arena_perks").update({ enabled }).eq("id", id);
+  await audit(u.id, enabled ? "PERK_ENABLED" : "PERK_DISABLED", id);
+  revalidatePath("/admin/perks"); revalidatePath("/wallet");
+}

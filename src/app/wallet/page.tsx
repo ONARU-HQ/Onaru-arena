@@ -2,6 +2,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { getFlags, getUser } from "@/lib/data";
 import { BuyTokens } from "@/components/BuyTokens";
 import { Empty } from "@/components/ui";
+import { BuyPerk } from "@/components/BuyPerk";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Wallet" };
 const fmt = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 4 });
@@ -26,7 +27,7 @@ export default async function Wallet() {
     <BuyTokens tokensPerNgn={Number(s?.tokens_per_ngn ?? 0)} min={s?.min_ngn ?? 1000} max={s?.max_ngn ?? 50000} attested={!!att.data} verified={!!att.data?.verified_at}
       requireVerified={process.env.ARENA_REQUIRE_ID_VERIFICATION !== "false"} open={open} />
     <h2 style={{ fontSize: 20 }}>Perks</h2>
-    {perks.data?.length ? <div className="card list">{perks.data.map((p: any) => <div key={p.id}><span className="rank">★</span><div><b>{p.name}</b>{p.description && <div className="muted" style={{ fontSize: 13 }}>{p.description}</div>}</div><b>{fmt(Number(p.price_tokens))}</b></div>)}</div> : <Empty title="No perks available yet" />}
+    {perks.data?.length ? <div className="card list">{perks.data.map((p: any) => <div key={p.id}><span className="rank">★</span><div><b>{p.name}</b>{p.description && <div className="muted" style={{ fontSize: 13 }}>{p.description}</div>}</div><span style={{ display: "grid", justifyItems: "end", gap: 6 }}><b>{fmt(Number(p.price_tokens))}</b><BuyPerk id={p.id} price={Number(p.price_tokens)} balance={Number(w.data?.balance ?? 0)} /></span></div>)}</div> : <Empty title="No perks available yet" />}
     <h2 style={{ fontSize: 20 }}>History</h2>
     {ledger.data?.length ? <div className="card list">{ledger.data.map((l: any) => <div key={l.id}><span className="rank" style={{ color: Number(l.amount) > 0 ? "var(--ok)" : "var(--muted)" }}>{Number(l.amount) > 0 ? "+" : "−"}</span><div><b>{l.note ?? label[l.kind]}</b><div className="muted" style={{ fontSize: 13 }}>{new Date(l.created_at).toLocaleDateString("en-GB")}</div></div><b>{fmt(Math.abs(Number(l.amount)))}</b></div>)}</div> : <Empty title="No transactions yet" />}
   </>);

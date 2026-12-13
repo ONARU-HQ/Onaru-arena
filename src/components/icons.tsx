@@ -1,0 +1,16 @@
+import type { SVGProps } from "react";
+const base = (p: SVGProps<SVGSVGElement>) => ({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true, ...p });
+export const IconHome = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M3 11.5 12 4l9 7.5" /><path d="M5 10v10h5v-6h4v6h5V10" /></svg>;
+export const IconLive = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect x="3" y="6" width="18" height="13" rx="2.5" /><path d="m9 3 3 3 3-3" /><path d="m10.5 10.5 4 2.5-4 2.5z" /></svg>;
+export const IconPredict = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>;
+export const IconRank = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M5 20V12M12 20V5M19 20v-9" /></svg>;
+export const IconUser = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg>;
+export const IconMenu = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
+export const IconBell = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15z" /><path d="M10 21h4" /></svg>;
+export const IconPlay = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3z" /></svg>;
+export const IconUsers = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><circle cx="9" cy="8" r="3.2" /><path d="M3 20c.7-3.3 3-5 6-5s5.300 1.700 6 5" /><circle cx="17" cy="9" r="2.4" /><path d="M16.500 14.200c2.400.2 4 1.700 4.500 4.300" /></svg>;
+export const IconBot = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect x="5" y="8" width="14" height="10" rx="3" /><path d="M12 4v4M9 13h.01M15 13h.01" /></svg>;
+export const IconSwords = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M5 5l9 9M5 5v4M5 5h4M19 5l-9 9M19 5v4M19 5h-4M7 19l3-3M17 19l-3-3" /></svg>;
+export const IconEdit = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>;
+export const IconCrown = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)} strokeWidth={1.6}><path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z" /><path d="M5 19h14" /></svg>;
+export const IconShield = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)} strokeWidth={1.6}><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z" /><path d="m8.500 12 2.500 2.500L16 9.500" /></svg>;

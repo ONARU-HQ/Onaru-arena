@@ -1,0 +1,57 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { createSupabaseAdmin } from "@/lib/supabase/server";
+import { getUser, isAdmin } from "@/lib/data";
+import { publishCommand } from "@/lib/roblox/openCloud";
+
+async function guard() {
+  const user = await getUser();
+  if (!user || !(await isAdmin())) throw new Error("forbidden");   // re-checked on every action, not just in the layout
+  return user;
+}
+const audit = (actor: string, action: string, target: string | null, meta: object = {}) =>
+  createSupabaseAdmin().from("arena_audit_logs").insert({ actor_id: actor, action, target, meta });
+
+export async function toggleFlag(formData: FormData) {
+  const u = await guard();
+  const key = String(formData.get("key")); const enabled = formData.get("enabled") === "true";
+  if (key === "wagering") return;                      // wagering is out of scope and cannot be enabled
+  await createSupabaseAdmin().from("arena_feature_flags").update({ enabled, updated_by: u.id, updated_at: new Date().toISOString() }).eq("key", key);
+  await audit(u.id, "FLAG_TOGGLED", key, { enabled });
+  revalidatePath("/admin");
+}
+
+export async function cancelMatch(formData: FormData) {
+  const u = await guard();
+  const id = String(formData.get("match_id"));
+  await createSupabaseAdmin().rpc("arena_cancel_match", { p_match: id, p_admin: u.id });
+  revalidatePath("/admin/matches");
+}
+
+export async function setGameConfig(formData: FormData) {
+  const u = await guard();
+  const id = String(formData.get("game_id"));
+  const num = (k: string) => { const v = String(formData.get(k) ?? "").trim(); return /^\d{1,15}$/.test(v) ? Number(v) : null; };
+  await createSupabaseAdmin().from("arena_games").update({ roblox_universe_id: num("universe_id"), roblox_place_id: num("place_id") }).eq("id", id);
+  await audit(u.id, "GAME_CONFIG_UPDATED", id);
+  revalidatePath("/admin");
+}
+
+export async function publishAnnouncement(formData: FormData) {
+  const u = await guard();
+  const title = String(formData.get("title") ?? "").trim().slice(0, 120);
+  if (!title) return;
+  await createSupabaseAdmin().from("arena_notifications").insert({ user_id: null, kind: "ANNOUNCEMENT", title, body: String(formData.get("body") ?? "").slice(0, 400) || null });
+  await audit(u.id, "ANNOUNCEMENT_PUBLISHED", title);
+  revalidatePath("/notifications");
+}
+
+export async function requestSnapshot(formData: FormData) {
+  const u = await guard();
+  const db = createSupabaseAdmin();
+  const { data: m } = await db.from("arena_matches").select("external_match_id, game:arena_games(roblox_universe_id)").eq("id", String(formData.get("match_id"))).maybeSingle();
+  const uni = (m as any)?.game?.roblox_universe_id;
+  if (!m || !uni) return;
+  await publishCommand(uni, { cmd: "REQUEST_SNAPSHOT", matchId: m.external_match_id });
+  await audit(u.id, "SNAPSHOT_REQUESTED", m.external_match_id);
+}

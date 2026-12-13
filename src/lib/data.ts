@@ -3,7 +3,7 @@ import { createSupabasePublic, createSupabaseServer } from "@/lib/supabase/serve
 import { hasSupabase, isDemo } from "@/lib/env";
 import type { Crew, Match, MatchScore } from "@/lib/match";
 import { demo } from "@/lib/demo";
-import { getAvatarHeadshot, getGameLive, universeFromPlace } from "@/lib/roblox/public";
+import { getAvatarHeadshot, getGameLive, getPublicServers, universeFromPlace } from "@/lib/roblox/public";
 
 type Row = Record<string, any>;
 
@@ -254,7 +254,10 @@ export async function getRobloxLive(): Promise<RobloxLiveGame[]> {
   return Promise.all((data ?? []).map(async (g: Row) => {
     const placeId = Number(g.roblox_place_id);
     const universe = g.roblox_universe_id ? Number(g.roblox_universe_id) : await universeFromPlace(placeId);
-    const stats = universe ? await getGameLive(universe) : null;
-    return { gameId: g.id, slug: g.slug, name: g.name, placeId, playing: stats?.playing ?? null, maxPlayers: stats?.maxPlayers ?? null, visits: stats?.visits ?? null };
+    const [stats, servers] = await Promise.all([universe ? getGameLive(universe) : null, getPublicServers(placeId)]);
+    // The server list updates faster than the game-level count, so prefer it; never show less than either source reports.
+    const fromServers = servers ? servers.reduce((n, x) => n + x.playing, 0) : null;
+    const playing = fromServers == null ? (stats?.playing ?? null) : Math.max(fromServers, stats?.playing ?? 0);
+    return { gameId: g.id, slug: g.slug, name: g.name, placeId, playing, maxPlayers: stats?.maxPlayers ?? null, visits: stats?.visits ?? null };
   }));
 }

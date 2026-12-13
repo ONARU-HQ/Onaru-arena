@@ -49,6 +49,18 @@ export async function getGameLive(universeId: number | string, fetcher?: typeof 
   return { universeId: g.id, name: g.name, playing, visits: count(g.visits), maxPlayers: count(g.maxPlayers) };
 }
 
+export type RobloxServer = { id: string; playing: number; maxPlayers: number | null; ping: number | null };
+
+/** Public servers currently running for a place (real Roblox data; each is a live session, not a scored match). */
+export async function getPublicServers(placeId: number | string, fetcher?: typeof fetch): Promise<RobloxServer[] | null> {
+  const j = await robloxJson(`https://games.roblox.com/v1/games/${encodeURIComponent(String(placeId))}/servers/Public?limit=10&sortOrder=Desc`, { revalidate: 15 }, fetcher);
+  if (!Array.isArray(j?.data)) return null;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return j.data
+    .filter((x: any) => typeof x?.id === "string" && uuid.test(x.id) && count(x.playing) != null)
+    .map((x: any) => ({ id: x.id, playing: count(x.playing) as number, maxPlayers: count(x.maxPlayers), ping: count(x.ping) }));
+}
+
 export type RobloxUser = { id: number; name: string; displayName: string };
 
 export async function findUserByUsername(username: string, fetcher?: typeof fetch): Promise<RobloxUser | null> {

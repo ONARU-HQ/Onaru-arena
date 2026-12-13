@@ -1,7 +1,8 @@
 import "server-only";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
-import { codeExpired, descriptionHasCode, newLinkCode } from "./link-core";
-import { findUserByUsername, getUserProfile, isValidRobloxUsername } from "./public";
+import { codeExpired } from "./link-core";
+import { getUserProfile } from "./public";
+import { oauthConfigured, type RobloxIdentity } from "./oauth";
 
 export type LinkState = {
   linked: { robloxUserId: number; username: string; displayName: string } | null;
@@ -9,9 +10,9 @@ export type LinkState = {
 };
 
 /** Linking writes with the service role (users cannot write this table). Off until the key is configured. */
-export const linkingAvailable = () => !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+export const linkingAvailable = () => !!process.env.SUPABASE_SERVICE_ROLE_KEY && oauthConfigured();
 
-export type LinkError = "invalid_username" | "not_found" | "banned" | "no_pending" | "expired" | "code_not_found" | "taken" | "roblox_unreachable" | "unavailable";
+export type LinkError = "banned" | "taken" | "roblox_unreachable" | "unavailable";
 
 export async function getLinkState(userId: string): Promise<LinkState> {
   if (!linkingAvailable()) return { linked: null, pending: null };
@@ -25,40 +26,18 @@ export async function getLinkState(userId: string): Promise<LinkState> {
   };
 }
 
-export async function startLink(userId: string, username: string): Promise<{ error?: LinkError }> {
+/** Save an identity Roblox itself vouched for through OAuth. Never called with user-typed data. */
+export async function saveVerifiedLink(userId: string, who: RobloxIdentity): Promise<{ error?: LinkError }> {
   if (!linkingAvailable()) return { error: "unavailable" };
-  const name = username.trim();
-  if (!isValidRobloxUsername(name)) return { error: "invalid_username" };
-  const u = await findUserByUsername(name);
-  if (!u) return { error: "not_found" };
-  const { error } = await createSupabaseAdmin().from("arena_roblox_links").upsert(
-    { user_id: userId, pending_roblox_user_id: u.id, pending_roblox_username: u.name, pending_code: newLinkCode(), pending_at: new Date().toISOString() },
-    { onConflict: "user_id" },
-  );
-  return error ? { error: "unavailable" } : {};
-}
-
-export async function verifyLink(userId: string): Promise<{ error?: LinkError }> {
-  if (!linkingAvailable()) return { error: "unavailable" };
-  const db = createSupabaseAdmin();
-  const { pending } = await getLinkState(userId);
-  if (!pending) return { error: "no_pending" };
-  if (pending.expired) return { error: "expired" };
-  const profile = await getUserProfile(pending.robloxUserId);
-  if (!profile) return { error: "roblox_unreachable" };
-  if (profile.isBanned) return { error: "banned" };
-  if (!descriptionHasCode(profile.description, pending.code)) return { error: "code_not_found" };
-  const { error } = await db.from("arena_roblox_links").update({
-    roblox_user_id: profile.id, roblox_username: profile.name, roblox_display_name: profile.displayName, linked_at: new Date().toISOString(),
+  const profile = await getUserProfile(who.id);   // public lookup only to refuse banned accounts and get the canonical name
+  if (profile?.isBanned) return { error: "banned" };
+  const { error } = await createSupabaseAdmin().from("arena_roblox_links").upsert({
+    user_id: userId, roblox_user_id: who.id, roblox_username: profile?.name ?? who.username, roblox_display_name: profile?.displayName ?? who.displayName,
+    linked_at: new Date().toISOString(),
     pending_roblox_user_id: null, pending_roblox_username: null, pending_code: null, pending_at: null,
-  }).eq("user_id", userId);
+  }, { onConflict: "user_id" });
   if (error) return { error: error.code === "23505" ? "taken" : "unavailable" };   // unique(roblox_user_id): already linked to another Arena account
   return {};
-}
-
-export async function cancelPending(userId: string) {
-  if (!linkingAvailable()) return;
-  await createSupabaseAdmin().from("arena_roblox_links").update({ pending_roblox_user_id: null, pending_roblox_username: null, pending_code: null, pending_at: null }).eq("user_id", userId);
 }
 
 export async function unlink(userId: string) {

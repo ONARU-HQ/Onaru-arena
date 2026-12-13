@@ -90,3 +90,28 @@ describe("arena_roblox_links migration", () => {
     await expect(as("service_role", null, `update public.arena_roblox_links set roblox_user_id = 111 where user_id = '${U2}'`)).rejects.toThrow(/unique|duplicate/i);
   });
 });
+
+import { challengeFor, newState, packCookie, unpackCookie, authorizeUrl } from "../src/lib/roblox/oauth";
+import { createHash } from "node:crypto";
+
+describe("roblox oauth helpers", () => {
+  it("builds a PKCE S256 challenge from the verifier", () => {
+    const { verifier } = newState();
+    expect(challengeFor(verifier)).toBe(createHash("sha256").update(verifier).digest("base64url"));
+  });
+  it("round-trips the state cookie and rejects malformed ones", () => {
+    const { state, verifier } = newState();
+    expect(unpackCookie(packCookie(state, verifier, "u1"))).toEqual({ state, verifier, userId: "u1" });
+    expect(unpackCookie(undefined)).toBeNull();
+    expect(unpackCookie("a.b")).toBeNull();
+    expect(unpackCookie("a.b.c.d")).toBeNull();
+  });
+  it("authorize URL carries state, PKCE and the exact redirect", () => {
+    process.env.ROBLOX_OAUTH_CLIENT_ID = "cid";
+    const u = new URL(authorizeUrl("https://x.test/auth/roblox/callback", "S", "V"));
+    expect(u.searchParams.get("state")).toBe("S");
+    expect(u.searchParams.get("code_challenge_method")).toBe("S256");
+    expect(u.searchParams.get("redirect_uri")).toBe("https://x.test/auth/roblox/callback");
+    expect(u.searchParams.get("scope")).toBe("openid profile");
+  });
+});

@@ -74,7 +74,7 @@ create unique index arena_token_ledger_one_credit_per_order on public.arena_toke
 create index arena_token_ledger_user_idx on public.arena_token_ledger (user_id, id desc);
 
 -- append-only ledger
-create function public.arena_ledger_immutable() returns trigger language plpgsql as $$
+create function public.arena_ledger_immutable() returns trigger language plpgsql set search_path = public as $$
 begin raise exception 'ledger is append-only'; end $$;
 create trigger arena_ledger_no_update before update or delete on public.arena_token_ledger
   for each row execute function public.arena_ledger_immutable();

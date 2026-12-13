@@ -20,7 +20,7 @@ beforeAll(async () => {
     create function public.is_admin(_u uuid) returns boolean language sql stable security definer as $$ select exists (select 1 from public.user_roles where user_id=_u) $$;
     insert into auth.users values ('${U1}'), ('${U2}');
   `);
-  for (const f of ["20261213000001_arena_core.sql", "20261213000002_arena_tokens.sql", "20261213000003_arena_prediction_splits.sql"])
+  for (const f of ["20261213000001_arena_core.sql", "20261213000002_arena_tokens.sql", "20261213000003_arena_prediction_splits.sql", "20261213000004_arena_hardening.sql"])
     await db.exec(fs.readFileSync(path.join(__dirname, "../supabase/migrations", f), "utf8"));
 });
 
